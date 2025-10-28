@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>学習評価シミュレーション（TIBC）</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; padding: 30px; background-color: #f4f7f6; }
+        .container { max-width: 650px; margin: auto; background: #ffffff; padding: 30px; border-radius: 12px; box-shadow: 0 6px 15px rgba(0, 0, 0, 0.15); }
+        h2 { color: #2c3e50; border-bottom: 3px solid #f39c12; padding-bottom: 10px; margin-bottom: 25px; }
+        label { display: block; margin-top: 18px; font-weight: bold; color: #34495e; font-size: 1.1em; }
+        input[type="number"] { width: 95%; padding: 12px; margin-top: 5px; border: 1px solid #ccc; border-radius: 6px; font-size: 16px; transition: border-color 0.3s; }
+        input[type="number"]:focus { border-color: #f39c12; outline: none; }
+        button { background-color: #f39c12; color: white; padding: 12px 25px; border: none; border-radius: 6px; cursor: pointer; margin-top: 30px; font-size: 1.1em; font-weight: bold; transition: background-color 0.3s; }
+        button:hover { background-color: #e67e22; }
+        #result-area { margin-top: 30px; padding: 20px; background-color: #fffaf0; border-radius: 8px; border: 2px solid #f39c12; }
+        #final-score { font-size: 2.2em; color: #d35400; font-weight: bold; display: block; margin-top: 10px; }
+        #reach-status { margin-top: 15px; font-size: 1.2em; font-weight: bold; padding: 10px; border-radius: 5px; }
+        .reached { background-color: #e8f8f5; color: #27ae60; }
+        .not-reached { background-color: #fbecec; color: #c0392b; }
+        #rating-estimate { margin-top: 15px; font-size: 1.6em; font-weight: bold; color: #8e44ad; }
+        .note { font-size: 0.9em; color: #7f8c8d; margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>学習評価シミュレーションツール（TIBC）</h2><br>
+　　　　<h4>※前期は前期にて成績がでます。そのためこのツールはあくまでも予想です。<br>
+｛（前期試験×75％＋前期主体性×25％）＋（後期試験×75％＋後期主体性×25％）｝÷2<br>
+　が正しい計算です。</h4>
+
+
+        <p class="note">
+            計算式: **　試験点数 × 75％ + 主体性 × 25％　**<br>
+            ※主体性は、授業内にて積極的に授業に参加し主体的に学習に取り組んだ点数となります。
+　　　　　　　そのため、点数が分からないため、仮に「出席率」にて計算しましょう。
+        </p>
+
+        <label for="score1">① 前期試験点数 (0〜100)</label>
+        <input type="number" id="score1" min="0" max="100" placeholder="例: 65点" value="65">
+
+        <label for="score2">② 後期試験点数目標 (0〜100)</label>
+        <input type="number" id="score2" min="0" max="100" placeholder="例: 80点" value="80">
+        
+        <label for="attendance">③ 出席率（主体性の代替点数） (0〜100)</label>
+        <input type="number" id="attendance" min="0" max="100" placeholder="例: 90点" value="90">
+
+        <button onclick="calculateEvaluation()">最終評価点を計算・判定する</button>
+
+        <div id="result-area">
+            評価点 (最終点): <span id="final-score">0.00</span>点
+            <div id="reach-status"></div>
+            <div id="rating-estimate"></div>
+        </div>
+
+        <div class="note">
+            <h3>判定基準（最終点）：</h3>
+            <ul>
+                <li>評定 **5**：85点以上</li>
+                <li>評定 **4**：70点以上</li>
+                <li>評定 **3**：50点以上</li>
+                <li>評定 **2**：35点以上</li>
+                <li>**学習到達**：35点以上</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        function calculateEvaluation() {
+            // 1. 入力値を取得し、数値に変換（NaNの場合は0として扱う）
+            const score1 = parseFloat(document.getElementById('score1').value) || 0;
+            const score2 = parseFloat(document.getElementById('score2').value) || 0;
+            const attendance = parseFloat(document.getElementById('attendance').value) || 0;
+
+            // 2. 最終点を計算
+            // 計算式: (score1 + score2) * 0.75 + attendance * 0.25
+            const finalScore = ((score1 + score2)/2 * 0.75) + (attendance * 0.25);
+
+            // 小数点以下2桁に丸める
+            const roundedScore = finalScore.toFixed(2);
+
+            // 3. 結果を表示エリアに出力
+            document.getElementById('final-score').textContent = roundedScore;
+
+            // 4. 学習到達の判定（35点以上）
+            const reachStatusElement = document.getElementById('reach-status');
+            if (finalScore >= 35) {
+                reachStatusElement.textContent = '🎉 学習到達です！ (35点以上)';
+                reachStatusElement.className = 'reached';
+            } else {
+                reachStatusElement.textContent = '⚠️ 学習到達基準に達していません (35点未満)';
+                reachStatusElement.className = 'not-reached';
+            }
+
+            // 5. 評定の予測
+            let rating = '';
+            if (finalScore >= 85) {
+                rating = '5 (85点以上)';
+            } else if (finalScore >= 70) {
+                rating = '4 (70点以上)';
+            } else if (finalScore >= 50) {
+                rating = '3 (50点以上)';
+            } else if (finalScore >= 35) {
+                rating = '2 (35点以上)';
+            } else {
+                rating = '1 (35点未満)';
+            }
+
+            document.getElementById('rating-estimate').textContent = '予測される評定: ' + rating;
+        }
+　　　　
+
+        // ページ読み込み時に初期値を設定して計算を実行
+        calculateEvaluation();
+    </script>
+
+</body>
+</html>
